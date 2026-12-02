@@ -1,0 +1,209 @@
+<Window x:Class="RecipeManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:RecipeManager.ViewModels"
+        xmlns:views="clr-namespace:RecipeManager.Views"
+        xmlns:converters="clr-namespace:RecipeManager.Converters"
+        Title="Recipe Manager - Cook, Plan, &amp; Savor" 
+        Height="780" Width="1200"
+        MinHeight="650" MinWidth="950"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CreamBackgroundBrush}">
+
+    <Window.Resources>
+        <converters:StringEqualsConverter x:Key="StringEqualsConverter"/>
+
+        <!-- DataTemplate mappings: ViewModel -> View -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+            <views:HomeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RecipeLibraryViewModel}">
+            <views:RecipeLibraryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RecipeDetailsViewModel}">
+            <views:RecipeDetailsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AddEditRecipeViewModel}">
+            <views:AddEditRecipeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MealPlannerViewModel}">
+            <views:MealPlannerView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShoppingListViewModel}">
+            <views:ShoppingListView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FavoritesViewModel}">
+            <views:FavoritesView/>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBackgroundBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- APP BRANDING & LOGO -->
+                <Border Grid.Row="0" Padding="20,24,20,18" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Logo Icon Bubble -->
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource PrimaryOrangeBrush}" Margin="0,0,12,0">
+                            <TextBlock Text="🍳" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Recipe Manager" FontSize="17" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Smart Culinary Suite" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- NAVIGATION BUTTONS -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,14,10,14">
+
+                        <!-- Home -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Home" 
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Home, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource HomeIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Home" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Browse Recipes -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Recipes"
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Recipes, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource BookIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Browse Recipes" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Add Recipe -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="AddRecipe"
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=AddRecipe, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource PlusIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Add New Recipe" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Meal Planner -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="MealPlanner"
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=MealPlanner, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource CalendarIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Meal Planner" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Shopping List -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="ShoppingList"
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=ShoppingList, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource CartIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Shopping List" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Favorites -->
+                        <RadioButton Style="{StaticResource NavButton}" Command="{Binding NavigateCommand}" CommandParameter="Favorites"
+                                     IsChecked="{Binding SelectedNavTag, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Favorites, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource HeartIcon}" Fill="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Favorite Recipes" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- SIDEBAR FOOTER: LIVE COUNTERS -->
+                <Border Grid.Row="2" Padding="16,14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="#FAF6EF">
+                    <StackPanel>
+                        <TextBlock Text="QUICK STATS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                        
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="Total Recipes" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{Binding RecipeCount}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="Today's Planned Meals" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{Binding TodayMealsCount}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SecondarySageBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="Items to Buy" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{Binding ShoppingItemsCount}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================= MAIN VIEW CONTENT AREA ================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP HEADER WITH GLOBAL SEARCH -->
+            <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="28,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="420"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Search Box -->
+                    <Border Grid.Column="0" Background="#FAF7F2" CornerRadius="10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="8,4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Path Grid.Column="0" Data="{StaticResource SearchIcon}" Fill="{StaticResource TextSecondaryBrush}" Width="16" Height="16" Stretch="Uniform" Margin="4,0,8,0" VerticalAlignment="Center"/>
+
+                            <TextBox Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" 
+                                     BorderThickness="0" Background="Transparent" FontSize="13" VerticalAlignment="Center">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+
+                            <Button Grid.Column="2" Content="Search" Style="{StaticResource PrimaryButton}" 
+                                    Command="{Binding SearchCommand}" Padding="12,5" FontSize="12"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Right Quick Header Status -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#E8F5E9" CornerRadius="8" Padding="10,5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🟢 " FontSize="9" VerticalAlignment="Center"/>
+                                <TextBlock Text="SQLite Connected &amp; Synced" FontSize="11" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- HOSTED PAGE CONTENT -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
+        </Grid>
+    </Grid>
+</Window>

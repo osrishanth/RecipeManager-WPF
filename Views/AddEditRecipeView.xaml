@@ -1,0 +1,274 @@
+<UserControl x:Class="RecipeManager.Views.AddEditRecipeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:RecipeManager.Converters"
+             Background="{StaticResource CreamBackgroundBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,24,32,40">
+
+            <!-- HEADER & ACTIONS -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding FormTitle}" Style="{StaticResource HeaderTitle}"/>
+                    <TextBlock Text="Fill in the recipe ingredients, steps, and details below" Style="{StaticResource MutedSubtitle}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Cancel" Style="{StaticResource SecondaryButton}" 
+                            Command="{Binding CancelCommand}" Margin="0,0,10,0" Padding="16,10"/>
+                    <Button Content="💾 Save Recipe" Style="{StaticResource PrimaryButton}" 
+                            Command="{Binding SaveRecipeCommand}" Padding="20,10"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- VALIDATION ERROR BANNER -->
+            <Border Visibility="{Binding HasValidationError, Converter={StaticResource BoolToVis}}" 
+                    Background="#FFEBEE" BorderBrush="#FFCDD2" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚠️ " FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ValidationErrorMessage}" FontWeight="SemiBold" FontSize="13" Foreground="#C62828" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- SECTION 1: BASIC INFORMATION CARD -->
+            <Border Style="{StaticResource ModernCard}" Margin="0,0,0,20" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="1. Basic Details" Style="{StaticResource SectionTitle}" Margin="0,0,0,16"/>
+
+                    <!-- Recipe Name -->
+                    <TextBlock Text="Recipe Name *" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding RecipeName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="38" Margin="0,0,0,14"/>
+
+                    <!-- Short Description -->
+                    <TextBlock Text="Short Description" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,14"/>
+
+                    <!-- Cuisine & Category -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Cuisine *" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding Cuisines}" SelectedItem="{Binding Cuisine}" Style="{StaticResource ModernComboBox}" Height="36"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Meal Category *" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" Style="{StaticResource ModernComboBox}" Height="36"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Times, Servings, Difficulty -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Prep Time (mins)" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding PreparationTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Cook Time (mins)" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding CookingTime, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Servings" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding Servings, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Text="Difficulty" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding Difficulties}" SelectedItem="{Binding Difficulty}" Style="{StaticResource ModernComboBox}" Height="36"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Image URL / File Upload -->
+                    <TextBlock Text="Food Image (File or Web URL)" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36"/>
+                        <Button Grid.Column="2" Content="Browse Image File..." Style="{StaticResource SecondaryButton}" Command="{Binding BrowseImageCommand}" Height="36"/>
+                    </Grid>
+
+                    <!-- YouTube Video URL -->
+                    <TextBlock Text="YouTube Video URL (Watch tutorial link)" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding YouTubeUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36" Margin="0,0,0,14"/>
+
+                    <!-- Dietary Tags Checkboxes -->
+                    <TextBlock Text="Dietary Information" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+                    <WrapPanel Margin="0,0,0,14">
+                        <CheckBox Content="Vegetarian" IsChecked="{Binding IsVegetarian}" Margin="0,0,18,6" FontWeight="Medium"/>
+                        <CheckBox Content="Vegan" IsChecked="{Binding IsVegan}" Margin="0,0,18,6" FontWeight="Medium"/>
+                        <CheckBox Content="Gluten-Free" IsChecked="{Binding IsGlutenFree}" Margin="0,0,18,6" FontWeight="Medium"/>
+                        <CheckBox Content="Non-Vegetarian" IsChecked="{Binding IsNonVegetarian}" Margin="0,0,18,6" FontWeight="Medium"/>
+                    </WrapPanel>
+
+                    <!-- Cooking Tips -->
+                    <TextBlock Text="Cooking Tips &amp; Secrets" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding CookingTips, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="60" TextWrapping="Wrap" AcceptsReturn="True"/>
+                </StackPanel>
+            </Border>
+
+            <!-- SECTION 2: DYNAMIC INGREDIENTS LIST -->
+            <Border Style="{StaticResource ModernCard}" Margin="0,0,0,20" Padding="20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="2. Recipe Ingredients" Style="{StaticResource SectionTitle}"/>
+                        <Button Grid.Column="1" Content="+ Add Ingredient" Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding AddIngredientRowCommand}" Padding="12,6"/>
+                    </Grid>
+
+                    <!-- Ingredients Table Header -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="0.9*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.3*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Ingredient Name *" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Quantity" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Unit (g, ml, pcs)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Category" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
+
+                    <!-- Dynamic Rows -->
+                    <ItemsControl ItemsSource="{Binding Ingredients}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="1.3*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="40"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Name -->
+                                    <TextBox Grid.Column="0" Text="{Binding IngredientName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34"/>
+
+                                    <!-- Quantity -->
+                                    <TextBox Grid.Column="2" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34"/>
+
+                                    <!-- Unit -->
+                                    <TextBox Grid.Column="4" Text="{Binding Unit, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34"/>
+
+                                    <!-- Category -->
+                                    <ComboBox Grid.Column="6" ItemsSource="{Binding DataContext.IngredientCategories, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                              SelectedItem="{Binding Category}" Style="{StaticResource ModernComboBox}" Height="34"/>
+
+                                    <!-- Remove Row Button -->
+                                    <Button Grid.Column="8" Content="✕" Style="{StaticResource DangerButton}" Height="34" Padding="0"
+                                            Command="{Binding DataContext.RemoveIngredientRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- SECTION 3: DYNAMIC COOKING STEPS -->
+            <Border Style="{StaticResource ModernCard}" Margin="0,0,0,24" Padding="20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="3. Cooking Instructions (Step-by-Step)" Style="{StaticResource SectionTitle}"/>
+                        <Button Grid.Column="1" Content="+ Add Step" Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding AddCookingStepCommand}" Padding="12,6"/>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding CookingSteps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Step Number -->
+                                    <Border Grid.Column="0" Width="28" Height="28" CornerRadius="14" Background="{StaticResource PrimaryOrangeBrush}" VerticalAlignment="Top" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding StepNumber}" FontWeight="Bold" FontSize="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- Instruction Input -->
+                                    <TextBox Grid.Column="1" Text="{Binding Instruction, UpdateSourceTrigger=PropertyChanged}" 
+                                             Style="{StaticResource ModernTextBox}" Height="54" TextWrapping="Wrap" AcceptsReturn="True"/>
+
+                                    <!-- Action Buttons (Up, Down, Remove) -->
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="▲" Style="{StaticResource SecondaryButton}" Width="28" Height="28" Padding="0" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.MoveStepUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <Button Content="▼" Style="{StaticResource SecondaryButton}" Width="28" Height="28" Padding="0" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.MoveStepDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <Button Content="✕" Style="{StaticResource DangerButton}" Width="28" Height="28" Padding="0"
+                                                Command="{Binding DataContext.RemoveCookingStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- BOTTOM SAVE ACTION -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,20">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" 
+                        Command="{Binding CancelCommand}" Margin="0,0,12,0" Padding="20,12"/>
+                <Button Content="💾 Save Recipe Now" Style="{StaticResource PrimaryButton}" 
+                        Command="{Binding SaveRecipeCommand}" Padding="28,12" FontSize="15"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

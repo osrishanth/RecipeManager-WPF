@@ -1,0 +1,254 @@
+<UserControl x:Class="RecipeManager.Views.ShoppingListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:RecipeManager.Converters"
+             Background="{StaticResource CreamBackgroundBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <converters:PurchasedTextDecorationConverter x:Key="PurchasedDeco"/>
+        <converters:PurchasedOpacityConverter x:Key="PurchasedOpacity"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28,24,28,40">
+
+                <!-- HEADER & ACTIONS -->
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Grocery Shopping List" Style="{StaticResource HeaderTitle}"/>
+                        <TextBlock Text="Smart auto-combined grocery list from your scheduled recipes &amp; manual items" 
+                                   Style="{StaticResource MutedSubtitle}" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <!-- Add Item button -->
+                        <Button Content="+ Add Item" Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding ShowAddItemCommand}" Margin="0,0,8,0" Padding="14,9"/>
+
+                        <!-- Generate From Range button -->
+                        <Button Content="📅 From Meal Plan..." Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding ToggleGeneratePanelCommand}" Margin="0,0,8,0" Padding="14,9"/>
+
+                        <!-- Copy to Clipboard -->
+                        <Button Content="📋 Copy List" Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding CopyToClipboardCommand}" Margin="0,0,8,0" Padding="14,9"/>
+
+                        <!-- Export to .txt -->
+                        <Button Content="💾 Export to File" Style="{StaticResource SecondaryButton}" 
+                                Command="{Binding ExportToFileCommand}" Margin="0,0,8,0" Padding="14,9"/>
+
+                        <!-- Clear Purchased -->
+                        <Button Content="Clear Purchased" Style="{StaticResource DangerButton}" 
+                                Command="{Binding ClearPurchasedCommand}" IsEnabled="{Binding HasPurchasedItems}" Padding="14,9"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- COLLAPSIBLE: ADD MANUAL ITEM PANEL -->
+                <Border Visibility="{Binding IsAddingItem, Converter={StaticResource BoolToVis}}" 
+                        Style="{StaticResource ModernCard}" Margin="0,0,0,20" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Add Item to Shopping List" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0" Text="{Binding NewItemName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36" ToolTip="Item Name (e.g. Onions, Milk, Rice)"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewItemQuantity, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36" ToolTip="Quantity"/>
+                            <TextBox Grid.Column="4" Text="{Binding NewItemUnit, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="36" ToolTip="Unit (kg, g, ml, pieces)"/>
+                            <ComboBox Grid.Column="6" ItemsSource="{Binding AvailableCategories}" SelectedItem="{Binding NewItemCategory}" Style="{StaticResource ModernComboBox}" Height="36"/>
+
+                            <Button Grid.Column="8" Content="Add to List" Style="{StaticResource PrimaryButton}" Command="{Binding AddNewItemCommand}" Height="36" Padding="16,0"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- COLLAPSIBLE: GENERATE FROM DATE RANGE PANEL -->
+                <Border Visibility="{Binding IsGeneratingFromRange, Converter={StaticResource BoolToVis}}" 
+                        Style="{StaticResource ModernCard}" Margin="0,0,0,20" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Generate Shopping List from Planned Meals Date Range" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Start Date:" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker SelectedDate="{Binding StartDate}" Height="36" Margin="0,0,16,0"/>
+
+                            <TextBlock Text="End Date:" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker SelectedDate="{Binding EndDate}" Height="36" Margin="0,0,20,0"/>
+
+                            <Button Content="Generate Combined List" Style="{StaticResource SuccessButton}" Command="{Binding GenerateFromRangeCommand}" Height="36" Padding="16,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- SHOPPING SUMMARY STATS STRIP -->
+                <Border Style="{StaticResource ModernCard}" Margin="0,0,0,20" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,24,0">
+                            <TextBlock Text="To Buy:" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding UnpurchasedCount}" FontWeight="ExtraBold" FontSize="14" Foreground="{StaticResource PrimaryOrangeBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="Purchased:" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding PurchasedCount}" FontWeight="ExtraBold" FontSize="14" Foreground="{StaticResource SecondarySageBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- EMPTY STATE -->
+                <Border Visibility="{Binding HasNoItems, Converter={StaticResource BoolToVis}}" 
+                        Style="{StaticResource ModernCard}" Padding="40" Margin="0,20,0,0" HorizontalAlignment="Center" Width="440">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="🛒" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="Your Shopping List is Empty" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="Add ingredients manually or generate a shopping list directly from your planned meals and recipes." 
+                                   TextWrapping="Wrap" TextAlignment="Center" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,16"/>
+                        <Button Content="+ Add Item Manually" Style="{StaticResource PrimaryButton}" Command="{Binding ShowAddItemCommand}" HorizontalAlignment="Center" Padding="18,10"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- SECTION 1: ITEMS TO BUY (GROUPED BY CATEGORY) -->
+                <ItemsControl ItemsSource="{Binding CategoryGroups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ModernCard}" Margin="0,0,0,16" Padding="18">
+                                <StackPanel>
+                                    <!-- Category Title -->
+                                    <Border Background="#FAF7F2" CornerRadius="6" Padding="10,5" HorizontalAlignment="Left" Margin="0,0,0,10">
+                                        <TextBlock Text="{Binding CategoryName}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource PrimaryOrangeBrush}"/>
+                                    </Border>
+
+                                    <!-- Items in Category -->
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Padding="0,9" BorderBrush="#F0E9DF" BorderThickness="0,0,0,1">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="34"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <!-- Checkbox -->
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsPurchased}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                                  Command="{Binding DataContext.TogglePurchasedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                  CommandParameter="{Binding}"/>
+
+                                                        <!-- Ingredient Name -->
+                                                        <TextBlock Grid.Column="1" Text="{Binding IngredientName}" FontSize="14" FontWeight="SemiBold" 
+                                                                   Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+
+                                                        <!-- Quantity and Unit -->
+                                                        <Border Grid.Column="2" Background="#FFE8D6" CornerRadius="6" Padding="10,3" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                            <TextBlock Text="{Binding DisplayQuantity}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource PrimaryOrangeBrush}"/>
+                                                        </Border>
+
+                                                        <!-- Remove Item Button -->
+                                                        <Button Grid.Column="3" Content="✕" Style="{StaticResource DangerButton}" Width="26" Height="26" Padding="0"
+                                                                Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- SECTION 2: ALREADY PURCHASED ITEMS -->
+                <Border Visibility="{Binding HasPurchasedItems, Converter={StaticResource BoolToVis}}" 
+                        Style="{StaticResource ModernCard}" Margin="0,8,0,0" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Already Purchased" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SecondarySageBrush}" Margin="0,0,0,10"/>
+
+                        <ItemsControl ItemsSource="{Binding PurchasedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="0,7" BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Opacity="{Binding IsPurchased, Converter={StaticResource PurchasedOpacity}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="34"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Checkbox (Checked) -->
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsPurchased}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                      Command="{Binding DataContext.TogglePurchasedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      CommandParameter="{Binding}"/>
+
+                                            <!-- Name with Strikethrough -->
+                                            <TextBlock Grid.Column="1" Text="{Binding IngredientName}" FontSize="13.5" 
+                                                       TextDecorations="{Binding IsPurchased, Converter={StaticResource PurchasedDeco}}" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+
+                                            <!-- Quantity -->
+                                            <TextBlock Grid.Column="2" Text="{Binding DisplayQuantity}" FontSize="12" 
+                                                       TextDecorations="{Binding IsPurchased, Converter={StaticResource PurchasedDeco}}" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                                            <!-- Remove button -->
+                                            <Button Grid.Column="3" Content="✕" Style="{StaticResource DangerButton}" Width="24" Height="24" Padding="0"
+                                                    Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- FLOATING TOAST -->
+        <Border Visibility="{Binding ShowToast, Converter={StaticResource BoolToVis}}" 
+                VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24"
+                Background="#2B2D42" CornerRadius="10" Padding="20,12" Effect="{StaticResource FloatingShadow}">
+            <StackPanel Orientation="Horizontal">
+                <Path Data="{StaticResource CheckIcon}" Fill="#4ADE80" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                <TextBlock Text="{Binding ToastMessage}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

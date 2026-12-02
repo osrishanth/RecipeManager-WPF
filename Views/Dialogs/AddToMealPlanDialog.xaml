@@ -1,0 +1,50 @@
+<Window x:Class="RecipeManager.Views.Dialogs.AddToMealPlanDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:RecipeManager.Models"
+        Title="Add to Meal Planner" 
+        Height="360" Width="440"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource CreamBackgroundBrush}">
+    
+    <Border Padding="24">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Plan This Meal" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="RecipeNameText" Text="Recipe Name" FontSize="14" Foreground="{StaticResource PrimaryOrangeBrush}" Margin="0,4,0,0" FontWeight="SemiBold"/>
+            </StackPanel>
+
+            <!-- Form -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                <TextBlock Text="Select Planned Date" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <DatePicker x:Name="PlanDatePicker" SelectedDateFormat="Short" Height="36" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Select Meal Slot" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <ComboBox x:Name="MealTypeCombo" Height="36" Style="{StaticResource ModernComboBox}" Margin="0,0,0,14">
+                    <ComboBoxItem Content="Breakfast" IsSelected="True"/>
+                    <ComboBoxItem Content="Lunch"/>
+                    <ComboBoxItem Content="Evening Snacks"/>
+                    <ComboBoxItem Content="Dinner"/>
+                </ComboBox>
+
+                <TextBlock Text="Planned Servings" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox x:Name="ServingsTextBox" Text="4" Style="{StaticResource ModernTextBox}" Height="36"/>
+            </StackPanel>
+
+            <!-- Action Buttons -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="OnCancelClick" Margin="0,0,10,0" Width="90"/>
+                <Button Content="Add to Planner" Style="{StaticResource PrimaryButton}" Click="OnAddClick" Width="140"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,12 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,243 @@
+<UserControl x:Class="RecipeManager.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:RecipeManager.Converters"
+             Background="{StaticResource CreamBackgroundBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <converters:FavoriteHeartConverter x:Key="FavHeartColor"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,32">
+
+            <!-- HERO BANNER -->
+            <Border CornerRadius="16" Height="220" Margin="0,0,0,24" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#C13B00" Offset="0"/>
+                        <GradientStop Color="#E85D04" Offset="0.5"/>
+                        <GradientStop Color="#FAA307" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Hero Content -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="32,0,20,0">
+                        <Border Background="#33FFFFFF" CornerRadius="12" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,10">
+                            <TextBlock Text="⭐ CHEF'S FEATURED RECIPE" FontWeight="Bold" FontSize="11" Foreground="White"/>
+                        </Border>
+                        <TextBlock Text="{Binding HeroRecipe.RecipeName, FallbackValue='Vegetable Biryani'}" 
+                                   FontSize="26" FontWeight="ExtraBold" Foreground="White" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <TextBlock Text="{Binding HeroRecipe.Description, FallbackValue='Fragrant layered basmati rice with aromatic garden vegetables and spices.'}" 
+                                   FontSize="13" Foreground="#FDEED9" TextWrapping="Wrap" MaxHeight="40" Margin="0,0,0,14"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Cook This Dish" Style="{StaticResource PrimaryButton}" 
+                                    Background="White" Foreground="{StaticResource PrimaryOrangeBrush}" 
+                                    Command="{Binding OpenRecipeCommand}" CommandParameter="{Binding HeroRecipe}" 
+                                    Padding="18,10" FontWeight="Bold"/>
+                            <Button Content="Browse All Recipes" Style="{StaticResource SecondaryButton}" 
+                                    BorderBrush="White" Foreground="White" Margin="12,0,0,0"
+                                    Command="{Binding NavigateToCommand}" CommandParameter="Browse"
+                                    Padding="16,10"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Hero Image -->
+                    <Border Grid.Column="1" Margin="16" CornerRadius="12" ClipToBounds="True" Background="#55000000">
+                        <Image Source="{Binding HeroRecipe.DisplayImageUrl}" Stretch="UniformToFill"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- QUICK ACCESS BUTTONS -->
+            <TextBlock Text="Quick Actions" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <UniformGrid Columns="5" Margin="0,0,0,24">
+                <!-- Browse -->
+                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Padding="12,14"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Browse">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Path Data="{StaticResource BookIcon}" Fill="{StaticResource PrimaryOrangeBrush}" Width="22" Height="22" Stretch="Uniform" Margin="0,0,0,8"/>
+                        <TextBlock Text="Browse Recipes" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Add Recipe -->
+                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Padding="12,14"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Add">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Path Data="{StaticResource PlusIcon}" Fill="{StaticResource PrimaryOrangeBrush}" Width="22" Height="22" Stretch="Uniform" Margin="0,0,0,8"/>
+                        <TextBlock Text="Add New Recipe" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Meal Planner -->
+                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Padding="12,14"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Planner">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Path Data="{StaticResource CalendarIcon}" Fill="{StaticResource SecondarySageBrush}" Width="22" Height="22" Stretch="Uniform" Margin="0,0,0,8"/>
+                        <TextBlock Text="Meal Planner" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Shopping List -->
+                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Padding="12,14"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Shopping">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Path Data="{StaticResource CartIcon}" Fill="{StaticResource AccentGoldBrush}" Width="22" Height="22" Stretch="Uniform" Margin="0,0,0,8"/>
+                        <TextBlock Text="Shopping List" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Favorites -->
+                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,0" Padding="12,14"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Favorites">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Path Data="{StaticResource HeartIcon}" Fill="{StaticResource DangerRedBrush}" Width="22" Height="22" Stretch="Uniform" Margin="0,0,0,8"/>
+                        <TextBlock Text="Favorite Recipes" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+
+            <!-- TODAY'S PLANNED MEALS SECTION -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Today's Planned Meals" Style="{StaticResource SectionTitle}"/>
+                <Button Grid.Column="1" Content="Open Weekly Planner →" Style="{StaticResource SecondaryButton}" 
+                        BorderThickness="0" Foreground="{StaticResource PrimaryOrangeBrush}" FontWeight="SemiBold"
+                        Command="{Binding NavigateToCommand}" CommandParameter="Planner"/>
+            </Grid>
+
+            <!-- Planned Meals Cards -->
+            <Border Style="{StaticResource ModernCard}" Margin="0,0,0,28" Padding="16">
+                <ItemsControl ItemsSource="{Binding TodayMeals}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="6" Background="#FAF7F2" CornerRadius="12" Padding="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="90"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Meal Slot Tag -->
+                                    <Border Grid.Row="0" Background="#FFE8D6" CornerRadius="6" Padding="8,4" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding MealTypeName}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource PrimaryOrangeBrush}"/>
+                                    </Border>
+
+                                    <!-- Dish Image -->
+                                    <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Background="#EADBCE" Margin="0,0,0,8">
+                                        <Image Source="{Binding RecipeImage}" Stretch="UniformToFill"/>
+                                    </Border>
+
+                                    <!-- Recipe Name -->
+                                    <TextBlock Grid.Row="2" Text="{Binding RecipeName}" FontWeight="SemiBold" FontSize="13" 
+                                               Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
+
+                                    <!-- Time & Cook Action -->
+                                    <Grid Grid.Row="3">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource ClockIcon}" Fill="{StaticResource TextSecondaryBrush}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding FormattedEstimatedTime}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <Button Content="View" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Padding="10,4" FontSize="11"
+                                                Command="{Binding DataContext.OpenRecipeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                CommandParameter="{Binding RecipeId}"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- EXPLORE CATEGORIES -->
+            <TextBlock Text="Categories" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <WrapPanel Margin="0,0,0,24">
+                <Button Content="🍳 Breakfast" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Breakfast"/>
+                <Button Content="🍛 Lunch" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Lunch"/>
+                <Button Content="🍲 Dinner" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Dinner"/>
+                <Button Content="🥪 Snacks" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Snacks"/>
+                <Button Content="🍰 Desserts" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Desserts"/>
+                <Button Content="🌱 Vegetarian" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Vegetarian"/>
+                <Button Content="🍗 Non-Vegetarian" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SelectCategoryCommand}" CommandParameter="Non-Vegetarian"/>
+            </WrapPanel>
+
+            <!-- FEATURED RECIPES GRID -->
+            <TextBlock Text="Featured Recipes" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <ItemsControl ItemsSource="{Binding FeaturedRecipes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ModernCard}" Margin="6,6,6,12" Padding="0" Cursor="Hand">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="130"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Food Image -->
+                                <Border Grid.Row="0" CornerRadius="14,14,0,0" ClipToBounds="True" Background="#FFE8D6">
+                                    <Image Source="{Binding DisplayImageUrl}" Stretch="UniformToFill"/>
+                                </Border>
+
+                                <!-- Favorite Button on top right of image -->
+                                <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                                        Style="{StaticResource SecondaryButton}" Padding="6" Background="#DDFFFFFF" BorderThickness="0"
+                                        Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Path Data="{StaticResource HeartIcon}" Fill="{Binding IsFavorite, Converter={StaticResource FavHeartColor}}" Width="16" Height="16" Stretch="Uniform"/>
+                                </Button>
+
+                                <!-- Card Details -->
+                                <StackPanel Grid.Row="1" Margin="14,12,14,14">
+                                    <TextBlock Text="{Binding RecipeName}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Cuisine}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,8"/>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource ClockIcon}" Fill="{StaticResource TextSecondaryBrush}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding FormattedTotalTime}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Background="#E8F5E9" CornerRadius="4" Padding="6,2">
+                                            <TextBlock Text="{Binding DifficultyName}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding DifficultyColor}"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <Button Content="View Recipe" Style="{StaticResource PrimaryButton}" Padding="0,7" FontSize="12"
+                                            Command="{Binding DataContext.OpenRecipeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
